@@ -1,0 +1,78 @@
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Giỏ Hàng</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+            <h3 class="mb-0"><i class="bi bi-cart3 me-2"></i>Giỏ Hàng Của Bạn</h3>
+        </div>
+        <div class="card-body p-4">
+            <div th:if="${#lists.isEmpty(cartItems)}" class="text-center py-5">
+                <i class="bi bi-bag-x" style="font-size: 4rem; color: #ccc;"></i>
+                <h4 class="mt-3 text-muted">Giỏ hàng trống</h4>
+                <a th:href="@{/products}" class="btn btn-primary mt-3">Tiếp tục mua sắm</a>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(cartItems)}" class="table-responsive">
+                <table class="table align-middle text-center">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Tên Sản Phẩm</th>
+                        <th>Hình Ảnh</th>
+                        <th>Giá</th>
+                        <th>Số Lượng</th>
+                        <th>Thành Tiền</th>
+                        <th>Thao Tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${cartItems}">
+                        <td class="text-start fw-bold" th:text="${item.name}"></td>
+                        <td>
+                            <img th:if="${item.imageUrl != null and !item.imageUrl.isEmpty()}" th:src="@{/images/{img}(img=${item.imageUrl})}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                            <div th:if="${item.imageUrl == null or item.imageUrl.isEmpty()}" style="width: 60px; height: 60px; background: #eee; border-radius: 8px; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-image text-muted"></i>
+                            </div>
+                        </td>
+                        <td th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT') + ' ₫'}"></td>
+                        <td style="width: 15%">
+                            <form th:action="@{/cart/update/{id}(id=${item.productId})}" method="post" class="d-flex justify-content-center m-0">
+                                <input type="number" name="quantity" class="form-control form-control-sm text-center" style="width: 70px;" th:value="${item.quantity}" min="1" onchange="this.form.submit()">
+                            </form>
+                        </td>
+                        <td class="fw-bold text-danger" th:text="${#numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT') + ' ₫'}"></td>
+                        <td>
+                            <form th:action="@{/cart/remove/{id}(id=${item.productId})}" method="post" class="m-0">
+                                <button class="btn btn-outline-danger btn-sm" type="submit" onclick="return confirm('Xóa sản phẩm này khỏi giỏ hàng?')"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr>
+                        <td colspan="4" class="text-end fw-bold">Tổng Cộng:</td>
+                        <td class="fw-bold text-danger fs-5" th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT') + ' ₫'}"></td>
+                        <td></td>
+                    </tr>
+                    </tfoot>
+                </table>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a th:href="@{/cart/clear}" class="btn btn-outline-secondary" onclick="return confirm('Xóa toàn bộ giỏ hàng?')">Xóa Giỏ Hàng</a>
+                    <div>
+                        <a th:href="@{/products}" class="btn btn-outline-primary me-2">Tiếp Tục Mua Sắm</a>
+                        <a th:href="@{/cart/checkout}" class="btn btn-success fw-bold px-4">Thanh Toán</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Cập Nhật Sản Phẩm</title>
+</head>
+<body>
+<div layout:fragment="content" class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">Cập Nhật Sản Phẩm</h4>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/products/edit/{id}(id=${product.id})}"
+                          th:object="${product}"
+                          method="post"
+                          enctype="multipart/form-data">
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-bold">Tên Sản Phẩm:</label>
+                            <input type="text" class="form-control" id="name" th:field="*{name}" placeholder="Nhập tên sản phẩm" required>
+                            <div class="text-danger mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="price" class="form-label fw-bold">Giá:</label>
+                            <input type="number" step="0.01" class="form-control" id="price" th:field="*{price}" placeholder="Nhập giá sản phẩm" required>
+                            <div class="text-danger mt-1" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="categoryId" class="form-label fw-bold">Danh Mục:</label>
+                            <select class="form-select" id="categoryId" name="categoryId" required>
+                                <option value="" disabled>-- Chọn Danh Mục --</option>
+                                <option th:each="c : ${categories}"
+                                        th:value="${c.id}"
+                                        th:text="${c.name}"
+                                        th:selected="${product.category?.id == c.id}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Hình Ảnh Hiện Tại:</label>
+                            <div th:if="${product.image != null and !product.image.isEmpty()}" class="mb-2">
+                                <img th:src="@{/images/{img}(img=${product.image})}" class="img-thumbnail" style="max-height: 150px;" alt="Hình ảnh sản phẩm">
+                            </div>
+                            <div th:if="${product.image == null or product.image.isEmpty()}" class="text-muted fst-italic mb-2">
+                                Chưa có mặt hàng này
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="imageFile" class="form-label fw-bold">Chọn Hình Ảnh Mới (tùy chọn):</label>
+                            <input type="file" class="form-control" id="imageFile" name="imageFile" accept="image/*">
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="/products" class="btn btn-secondary">Quay lại</a>
+                            <button type="submit" class="btn btn-warning fw-bold">Cập Nhật</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
